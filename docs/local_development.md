@@ -1,12 +1,26 @@
-After following the installation.md.
-
-the current bot.py is with RAG and function calls.
-For a starter go to docs/elevenlabs.md
-copy the entire content
-and paste it in the bot.py
-
-run uv run bot.py
+After following the docs/installation.md.
 
 
-click connect in top right.
-the agent will connect and start talking
+### 1. Environment Variables (`.env`)
+
+Create a `.env` file in the root directory:
+```env
+OPENAI_API_KEY=
+DEEPGRAM_API_KEY=
+ELEVENLABS_API_KEY=
+
+```
+### 2. Project Initialization
+
+```bash
+mkdir voice-agent && cd voice-agent
+uv sync
+uv run bot.py
+```
+
+1. Go to localhost:7860
+2. Click connect in top right.
+3. The agent will connect and start talking.
+
+
+

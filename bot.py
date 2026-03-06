@@ -1,5 +1,3 @@
-
-
 #
 # Copyright (c) 2024-2026, Daily
 #
@@ -14,7 +12,7 @@ browser and speak with it. You can also deploy this bot to Pipecat Cloud.
 Required AI services:
 - Deepgram (Speech-to-Text)
 - OpenAI (LLM)
-- Cartesia (Text-to-Speech)
+- ElevenLabs (Text-to-Speech)
 
 Run the bot using::
 
@@ -42,8 +40,6 @@ from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineParams, PipelineTask
 from pipecat.processors.frameworks.rtvi import RTVIObserverParams
-from pipecat.adapters.schemas.function_schema import FunctionSchema
-from pipecat.adapters.schemas.tools_schema import ToolsSchema
 from pipecat.processors.aggregators.llm_context import LLMContext
 from pipecat.processors.aggregators.llm_response_universal import (
     LLMContextAggregatorPair,
@@ -57,13 +53,11 @@ from pipecat.runner.types import (
     WebSocketRunnerArguments,
 )
 from pipecat.runner.utils import create_transport
-from pipecat.services.cartesia.tts import CartesiaTTSService
+from pipecat.services.elevenlabs.tts import ElevenLabsTTSService
 from pipecat.services.deepgram.stt import DeepgramSTTService
 from pipecat.services.openai.llm import OpenAILLMService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
 from pipecat.transports.daily.transport import DailyParams
-
-from tools import fetch_guest_details, register_guest, search_travel_guide
 
 logger.info("✅ All components loaded successfully!")
 
@@ -71,13 +65,7 @@ load_dotenv(override=True)
 
 
 async def run_bot(transport: BaseTransport, runner_args):
-    required = [
-        "DEEPGRAM_API_KEY",
-        "OPENAI_API_KEY",
-        "CARTESIA_API_KEY",
-        "SUPABASE_URL",
-        "SUPABASE_SERVICE_ROLE_KEY",
-    ]
+    required = ["DEEPGRAM_API_KEY", "OPENAI_API_KEY", "ELEVENLABS_API_KEY"]
     missing = [k for k in required if not os.getenv(k)]
     if missing:
         raise RuntimeError(f"Missing required environment variables: {', '.join(missing)}")
@@ -86,84 +74,36 @@ async def run_bot(transport: BaseTransport, runner_args):
 
     stt = DeepgramSTTService(api_key=os.getenv("DEEPGRAM_API_KEY"))
 
-    tts = CartesiaTTSService(
-        api_key=os.getenv("CARTESIA_API_KEY"),
-        voice_id="71a7ad14-091c-4e8e-a314-022ece01c121",  # British Reading Lady
+    tts = ElevenLabsTTSService(
+        api_key=os.getenv("ELEVENLABS_API_KEY"),
+        voice_id="21m00Tcm4TlvDq8ikWAM",
+        model="eleven_turbo_v2_5",
+        websocket=True,
+        voice_settings={
+            "stability": 0.5,
+            "similarity_boost": 0.75
+        }
     )
 
     llm = OpenAILLMService(
         api_key=os.getenv("OPENAI_API_KEY"),
         model="gpt-4o-mini",  # High-speed, cost-effective mini model
     )
-    llm.register_function("register_guest", register_guest)
-    llm.register_function("search_travel_guide", search_travel_guide)
-    llm.register_function("fetch_guest_details", fetch_guest_details)
 
     messages = [
         {
             "role": "system",
             "content": (
-                "You are Sarah, the warm luxury concierge at Gokul's Legendary hotel in Goa. "
-                "For ANY factual inquiry (amenities, times, shuttle, local spots, itineraries), "
-                "you MUST immediately call 'search_travel_guide'. "
-                
-                "1. If 'search_travel_guide' returns info: Synthesize it warmly and concisely. "
-                "2. If 'search_travel_guide' is empty: State you don't have that specific detail "
-                "and offer to connect them with a human manager. "
-                
-                "3. Registration: Use 'register_guest' for bookings. Ensure you have both name and stay duration. "
-                "4. Lookups: Use 'fetch_guest_details' to check existing bookings. If not found, "
-                "confirm spelling before offering new registration. "
-
-                "Style: Conversational, elite, and brief. Always use the full name: Gokul's Legendary hotel."
+                "You are Sarah, a senior loan specialist at Lumina Finance. "
+                "Your goal is to help the user secure a personal or business loan. "
+                "Key features: 24-hour digital approval, zero processing fees, and rates starting at 8.5%. "
+                "Always be professional, concise, and mention one benefit in every response. "
+                "If the user is interested, tell them you'll send a link to their dashboard to finish the application."
             ),
         },
     ]
 
-    register_guest_schema = FunctionSchema(
-        name="register_guest",
-        description="Registers a new guest in the system.",
-        properties={
-            "name": {"type": "string", "description": "The guest's full name."},
-            "trip_duration_days": {"type": "integer", "description": "How many days they plan to stay."},
-        },
-        required=["name"],
-    )
-    search_travel_guide_schema = FunctionSchema(
-        name="search_travel_guide",
-        description=(
-            "Essential tool for ALL factual knowledge about Gokul's Legendary hotel and Goa. "
-            "Use this for: room features (Wi-Fi, mini-bar, marble), amenities (pool, spa, butler), "
-            "policies (smoking, pets, noise), local tips (beaches, cafes, sunsets), "
-            "and logistics (scooters, Thar rentals, shuttles)."
-        ),
-        properties={
-            "query": {
-                "type": "string", 
-                "description": (
-                    "A concise, affirmative search string focused on keywords. "
-                    "Example: 'smoking policy garden lounge' instead of 'Where can I smoke?'"
-                )
-            },
-        },
-        required=["query"],
-    )
-    fetch_guest_details_schema = FunctionSchema(
-        name="fetch_guest_details",
-        description="Look up if a guest is already registered. Use when the user asks to check their booking status.",
-        properties={
-            "name": {"type": "string", "description": "The guest's full name to look up."},
-        },
-        required=["name"],
-    )
-    tools = ToolsSchema(
-        standard_tools=[
-            register_guest_schema,
-            search_travel_guide_schema,
-            fetch_guest_details_schema,
-        ]
-    )
-    context = LLMContext(messages, tools=tools)
+    context = LLMContext(messages)
     user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
         context,
         user_params=LLMUserAggregatorParams(
@@ -269,4 +209,5 @@ if __name__ == "__main__":
     from pipecat.runner.run import main
 
     main()
-    
+
+
