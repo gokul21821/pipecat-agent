@@ -1,0 +1,22 @@
+# Secrets and env (never ship into image)
+.env
+.env.*
+
+# Virtual env and caches (deps installed in Docker via uv sync)
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+
+# Git and IDE
+.git
+.gitignore
+.cursor
+
+# Docs and local-only files (not needed at runtime)
+*.md
+reports/
+goa_tips.txt
+ingest_knowledge.py
+generate_report.py

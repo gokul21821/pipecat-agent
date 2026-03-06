@@ -4,8 +4,13 @@ version = "0.1.0"
 description = "Quickstart example for building voice AI bots with Pipecat"
 requires-python = ">=3.10"
 dependencies = [
-    "pipecat-ai[webrtc,daily,silero,deepgram,openai,cartesia,runner]",
-    "pipecat-ai-cli"
+    "pipecat-ai[cartesia,daily,deepgram,elevenlabs,openai,runner,silero,webrtc]",
+    "pipecat-ai-cli",
+    "python-dotenv>=1.2.1",
+    "loguru>=0.7.3",
+    "supabase>=2.0.0",
+    "torch>=2.10.0",
+    "elevenlabs>=2.37.0",
 ]
 
 [dependency-groups]

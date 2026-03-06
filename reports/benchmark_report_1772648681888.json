@@ -1,0 +1,96 @@
+{
+  "sessionId": "35089ee1-ecf4-4da2-8c0c-af8da6ff5fdf",
+  "sessionStartTime": 1772648540885,
+  "sessionEndTime": 1772648681882,
+  "sessionDurationSec": 133,
+  "turnCount": 6,
+  "confidence": "Low (Insufficient Data)",
+  "turnLatenciesMs": [
+    1289,
+    1499,
+    1367,
+    902,
+    1360,
+    1563
+  ],
+  "p50Ms": 1364,
+  "p95Ms": 1547,
+  "playbackLatenciesMs": [],
+  "playbackLatencyP50Ms": null,
+  "playbackLatencyP95Ms": null,
+  "usage": {
+    "sttMinutes": 0,
+    "llmTokens": 2513,
+    "promptTokens": 2078,
+    "completionTokens": 435,
+    "ttsChars": 2191
+  },
+  "ttfbMetrics": {
+    "llm": [
+      993,
+      651,
+      65,
+      663,
+      292,
+      464,
+      431,
+      637,
+      82,
+      776
+    ],
+    "tts": [
+      514,
+      454,
+      463,
+      497,
+      446,
+      488,
+      2200,
+      483,
+      393,
+      2200,
+      473,
+      486,
+      500,
+      2200,
+      500
+    ]
+  },
+  "processingMetrics": {
+    "llm": [
+      1816,
+      1819,
+      64,
+      1645,
+      292,
+      1555,
+      1656,
+      1738,
+      81,
+      1352
+    ],
+    "tts": [
+      1,
+      1,
+      1,
+      1729,
+      1,
+      1,
+      1,
+      1193,
+      1,
+      1
+    ]
+  },
+  "llmTtfbP50Ms": 551,
+  "llmTtfbP95Ms": 895,
+  "ttsTtfbP50Ms": 488,
+  "ttsTtfbP95Ms": 2200,
+  "llmProcessingP50Ms": 1600,
+  "llmProcessingP95Ms": 1818,
+  "ttsProcessingP50Ms": 1,
+  "ttsProcessingP95Ms": 1488,
+  "orchestrationTimeMs": 4672,
+  "connectionEstablishmentMs": 7299,
+  "networkStats": null
+}
